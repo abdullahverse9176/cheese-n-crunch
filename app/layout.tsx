@@ -11,7 +11,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Store>{children}</Store>
+        <Store whatsapp={process.env.RESTAURANT_WHATSAPP}>{children}</Store>
       </body>
     </html>
   );

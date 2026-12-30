@@ -1,4 +1,5 @@
 "use client";
+import { Favorite } from "./browse";
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
@@ -35,6 +36,7 @@ export default function Configure({
         <Link href={type === "Deals" ? "/deals" : "/menu"}>
           ← Back to {type === "Deals" ? "deals" : "menu"}
         </Link>
+        <Favorite id={id} />
         <h1>{builder ? "Build your pizza" : name}</h1>
         <p>
           {builder

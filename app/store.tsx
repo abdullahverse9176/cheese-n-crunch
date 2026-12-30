@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, ArrowRight, Minus, Plus, X, Menu } from "lucide-react";
+import { ShoppingBag, ArrowRight, Minus, Plus, X, Menu, MessageCircle } from "lucide-react";
 import { items, Food } from "./catalog";
 const routes = ["/", "/menu", "/deals", "/about", "/contact"];
 function Logo() {
@@ -17,6 +17,8 @@ function Logo() {
 
 type Line = { id: number; qty: number; option: string; extra: number };
 type Bag = {
+  favorites: number[];
+  toggleFavorite: (id: number) => void;
   lines: Line[];
   total: number;
   ready: boolean;
@@ -61,7 +63,13 @@ export function Lines() {
     <p>Your cart is empty.</p>
   );
 }
-export default function Store({ children }: { children: React.ReactNode }) {
+export default function Store({ children, whatsapp }: { children: React.ReactNode; whatsapp?: string }) {
+  const [chatOpen, setChatOpen] = useState(false);
+  const number = whatsapp?.replace(/[+ ()-]/g, "");
+  const [favorites, setFavorites] = useState<number[]>([]);
+  function toggleFavorite(id: number) {
+    setFavorites((prev) => prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]);
+  }
   const path = usePathname();
   const [open, setOpen] = useState(false),
     [lines, setLines] = useState<Line[]>([]),
@@ -94,14 +102,19 @@ export default function Store({ children }: { children: React.ReactNode }) {
         );
       }
     } catch {}
+    try {
+      const ids = JSON.parse(localStorage.getItem("cnc-favorites") || "[]");
+      if (Array.isArray(ids)) setFavorites(ids.filter((id) => Number.isInteger(id) && items[id]));
+    } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
     if (ready)
       try {
+        localStorage.setItem("cnc-favorites", JSON.stringify(favorites));
         localStorage.setItem("cnc-cart", JSON.stringify(lines));
       } catch {}
-  }, [lines, ready]);
+  }, [lines, ready, favorites]);
   function change(id: number, n: number, option = "", extra = 0) {
     setLines((prev) => {
       const found = prev.find((l) => l.id === id && l.option === option);
@@ -122,7 +135,7 @@ export default function Store({ children }: { children: React.ReactNode }) {
     0,
   );
   return (
-    <Context.Provider value={{ lines, total, change, add, ready }}>
+    <Context.Provider value={{ favorites, toggleFavorite, lines, total, change, add, ready }}>
       <header>
         <div className="wrap bar">
           <Logo />
@@ -169,37 +182,51 @@ export default function Store({ children }: { children: React.ReactNode }) {
       <footer>
         <Logo />
         <div>
-          {[
-            "Menu",
-            "Build pizza",
-            "Deals",
-            "About us",
-            "Contact",
-            "Locations",
-            "Cart",
-            "Track order",
-          ].map((name, i) => (
-            <Link
-              key={name}
-              href={
-                [
-                  "/menu",
-                  "/build-pizza",
-                  "/deals",
-                  "/about",
-                  "/contact",
-                  "/locations",
-                  "/cart",
-                  "/track-order",
-                ][i]
-              }
-            >
-              {name}
-            </Link>
-          ))}
+          <strong>Order</strong>
+          <Link href="/menu">Menu</Link>
+          <Link href="/build-pizza">Build pizza</Link>
+          <Link href="/deals">Deals</Link>
         </div>
-        © Cheese N Crunch
+        <div>
+          <strong>Visit us</strong>
+          <Link href="/about">About us</Link>
+          <Link href="/locations">Locations & hours</Link>
+          <Link href="/contact">Contact & FAQs</Link>
+        </div>
+        <div>
+          <strong>Your order</strong>
+          <Link href="/cart">Cart ({count})</Link>
+          <Link href="/track-order">Track order</Link>
+          <Link href="/reviews">Customer reviews</Link>
+        </div>
+        <small>© Cheese N Crunch · Demo ordering</small>
       </footer>
+      <div className="floating-actions">
+        {count > 0 && !["/cart", "/checkout", "/track-order"].includes(path) && (
+          <Link href="/cart" className="pill mobile-cart">
+            <ShoppingBag size={19} /> View cart ({count}) <b>Rs. {total}</b>
+          </Link>
+        )}
+        {number && /^[1-9]\d{7,14}$/.test(number) ? (
+          <a className="chat-link" href={`https://wa.me/${number}`} aria-label="Chat on WhatsApp" title="WhatsApp">
+            <MessageCircle />
+          </a>
+        ) : (
+          <>
+            {chatOpen && (
+              <div className="chat-preview" role="status">
+                <strong>WhatsApp demo</strong>
+                <h3>+92 300 0000000</h3>
+                Messages are disabled for this sample number.
+              </div>
+            )}
+            <button className="chat-link" aria-label="WhatsApp demo" title="WhatsApp demo"
+              aria-expanded={chatOpen} onClick={() => setChatOpen(!chatOpen)}>
+              {chatOpen ? <X /> : <MessageCircle />}
+            </button>
+          </>
+        )}
+      </div>
       <dialog
         ref={drawer}
         aria-label="Your cart"

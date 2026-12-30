@@ -6,6 +6,10 @@ export default function Track() {
     mode: string;
     total: number;
     id: string;
+    payment?: string;
+    lines?: string[];
+    fee?: number;
+    discount?: number;
   } | null>(null);
   useEffect(() => {
     try {
@@ -24,6 +28,13 @@ export default function Track() {
             <h3>
               {order.mode} · Rs. {order.total}
             </h3>
+            {order.lines && (
+              <details open>
+                <summary>Order summary</summary>
+                {order.lines.map((line) => <p key={line}>{line}</p>)}
+                <p>{order.payment} · Delivery Rs. {order.fee} · Discount Rs. {order.discount}</p>
+              </details>
+            )}
             <ol>
               <li>Preview created</li>
               <li>Preparing</li>

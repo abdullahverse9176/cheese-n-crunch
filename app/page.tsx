@@ -1,4 +1,5 @@
 "use client";
+import Reviews from "./reviews";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Flame, Asterisk } from "lucide-react";
@@ -119,6 +120,7 @@ export default function Home() {
             More about us <ArrowRight size={18} />
           </Link>
         </section>
+        <Reviews />
         <section className="home-faq">
           <h2>Got <em>questions?</em></h2>
           <div>

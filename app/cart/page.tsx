@@ -1,4 +1,5 @@
 "use client";
+import Loading from "../loading";
 import Link from "next/link";
 import { useState } from "react";
 import { Lines, useBag } from "../store";
@@ -6,6 +7,7 @@ import { items } from "../catalog";
 export default function Cart() {
   const { lines, total, ready } = useBag();
   const [copied, setCopied] = useState("");
+  if (!ready) return <Loading />;
   const summary =
     lines
       .map((l) =>
@@ -28,7 +30,7 @@ export default function Cart() {
         <h1>
           Your <em>cart</em>
         </h1>
-        {ready && <Lines />}
+        <Lines />
         <Link href="/menu">← Browse menu</Link>
       </div>
       <div className="panel">

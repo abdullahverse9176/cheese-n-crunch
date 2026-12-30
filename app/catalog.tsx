@@ -1,4 +1,4 @@
-export const items = [
+const dishes = [
   [
     "Crunch Zinger",
     "Burgers",
@@ -29,22 +29,43 @@ export const items = [
     599,
     "Six crispy wings tossed in tangy buffalo sauce.",
   ],
-  [
-    "Crunch Combo",
-    "Deals",
-    849,
-    "One Crunch Zinger and a serving of loaded fries.",
-  ],
 ] as const;
+
+export const combos = [
+  { name: "Crunch Combo", parts: [0, 2], price: 849,
+    description: "One Crunch Zinger and a serving of loaded fries." },
+  { name: "Wrap & Fries", parts: [3, 2], price: 749,
+    description: "A toasted Crunch Wrap with cheesy loaded fries." },
+  { name: "Fajita Feast", parts: [1, 4], price: 1399,
+    description: "A regular Chicken Fajita pizza and six Buffalo Wings." },
+  { name: "Zinger & Wings", parts: [0, 4], price: 999,
+    description: "One Crunch Zinger with six tangy Buffalo Wings." },
+] as const;
+
+export const items = [
+  ...dishes,
+  ...combos.map(({ name, price, description }) =>
+    [name, "Deals", price, description] as const
+  ),
+] as const;
+
+export const comboFor = (id: number) => combos[id - dishes.length];
+export const comboIds = combos.map((_, index) => dishes.length + index);
+export function savings(id: number) {
+  const { parts, price } = comboFor(id);
+  return parts.reduce<number>((sum, part) => sum + dishes[part][2], 0) - price;
+}
+
 export function Food({ id }: { id: number }) {
+  const image = comboFor(id)?.parts[0] ?? id;
   return (
     <img
-      src={id === 0 || id === 5 ? "/burger.webp" : "/food" + (id - 1) + ".webp"}
+      src={image === 0 ? "/burger.webp" : "/food" + (image - 1) + ".webp"}
       alt={items[id][0]}
     />
   );
 }
 
 export const slug = (i: number) =>
-  items[i][0].toLowerCase().replaceAll(" ", "-");
+  items[i][0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
 export const product = (i: number) => "/menu/" + slug(i);

@@ -783,3 +783,132 @@ dialog .pill {
     justify-content: start;
   }
 }
+
+.pizza-feature,
+.home-faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  text-align: left;
+  margin-top: 65px;
+}
+.pizza-feature {
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 24px;
+  padding: 5%;
+  overflow: hidden;
+}
+.pizza-feature img {
+  width: 115%;
+  margin-left: -19%;
+  filter: drop-shadow(0 14px 15px #0006);
+}
+.pizza-feature h2 {
+  margin: 14px 0;
+}
+.pizza-feature span,
+.pizza-feature strong {
+  color: var(--gold);
+}
+.pizza-feature .pill:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.pizza-feature + #deals {
+  margin-top: 24px;
+}
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--red);
+  font-weight: 800;
+}
+.home-faq {
+  padding: 5% 0;
+  border-block: 2px dashed #dcc697;
+}
+.home-faq details:first-child {
+  border: 0;
+}
+.home-faq summary::marker {
+  color: var(--red);
+}
+.home-faq p {
+  max-width: none;
+}
+@media (max-width: 760px) {
+  .pizza-feature,
+  .home-faq {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-block: 32px;
+    margin-top: 40px;
+  }
+  .pizza-feature {
+    text-align: center;
+    justify-items: center;
+  }
+  .pizza-feature strong {
+    justify-content: center;
+  }
+  .pizza-feature img {
+    width: min(88%, 340px);
+    margin: 0;
+  }
+}
+
+.deals-page #deals {
+  margin: 32px 0 22px;
+}
+.deals-page .story-link {
+  margin-top: 0;
+}
+.combo-grid strong {
+  background: var(--gold);
+  border-radius: 24px;
+  padding: 8px 14px;
+  align-self: flex-start;
+}
+.combo-photo {
+  display: block;
+  position: relative;
+  margin-top: 14px;
+}
+.combo-photo img:first-child {
+  width: 83%;
+}
+.combo-photo img + img {
+  position: absolute;
+  width: 54%;
+  height: 65%;
+  bottom: 0;
+  right: 0;
+  filter: drop-shadow(0 6px 6px #48260740);
+}
+#upcoming {
+  padding: 64px 0 40px;
+}
+#upcoming > p {
+  margin: 16px auto 30px;
+  max-width: 560px;
+}
+#upcoming article {
+  background: var(--ink);
+  color: var(--paper);
+}
+#upcoming strong,
+#upcoming svg {
+  color: var(--gold);
+}
+#upcoming img {
+  height: 160px;
+  margin-top: 18px;
+}
+#upcoming article p {
+  color: var(--paper);
+  margin: 0;
+}

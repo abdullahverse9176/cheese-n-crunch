@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Food, items, product } from "./catalog";
+import { Food, items, product, comboIds, comboFor, savings } from "./catalog";
 import { useBag } from "./store";
 export function Browse({ search = false }) {
   const [filter, setFilter] = useState("All"),
@@ -83,7 +83,7 @@ export function Deal() {
   return (
     <section id="deals">
       <div>
-        <strong>Combo Deal</strong>
+        <strong>Combo Deal · Save Rs. {savings(5)}</strong>
         <Link href={product(5)}>
           <h2>Crunch Combo</h2>
         </Link>
@@ -94,7 +94,7 @@ export function Deal() {
             add(5);
           }}
         >
-          Add for Rs. 849 <Plus />
+          Add for Rs. {items[5][2]} <Plus />
         </button>
       </div>
       <aside>
@@ -102,5 +102,34 @@ export function Deal() {
         <Food id={2} />
       </aside>
     </section>
+  );
+}
+
+export function MoreDeals() {
+  const { add } = useBag();
+  return (
+    <div className="grid combo-grid">
+      {comboIds.slice(1).map((id) => {
+        const [name, , price, description] = items[id];
+        return (
+          <article key={name}>
+            <strong>Save Rs. {savings(id)}</strong>
+            <Link href={product(id)}>
+              <span className="combo-photo">
+                {comboFor(id).parts.map((part) => <Food key={part} id={part} />)}
+              </span>
+              <h3>{name}</h3>
+            </Link>
+            <p>{description}</p>
+            <div>
+              Rs. {price}
+              <button aria-label={"Add " + name} onClick={() => add(id)}>
+                <Plus />
+              </button>
+            </div>
+          </article>
+        );
+      })}
+    </div>
   );
 }

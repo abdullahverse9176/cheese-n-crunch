@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Flame, Asterisk } from "lucide-react";
 import { items, Food } from "./catalog";
@@ -90,6 +91,20 @@ export default function Home() {
           Explore Our <em>Menu</em>
         </h2>
         <Browse />
+        <section className="pizza-feature">
+          <Food id={1} />
+          <div>
+            <strong>From Rs. {items[1][2]}</strong>
+            <h2>Your pizza.<br /><span>Your way.</span></h2>
+            <p>
+              Start with Chicken Fajita. Pick your size and crust, then
+              pile on extra cheese, chicken or jalapeños.
+            </p>
+            <Link className="pill" href="/build-pizza">
+              Build Your Pizza <ArrowRight size={21} />
+            </Link>
+          </div>
+        </section>
         <Deal />
         <section id="about">
           <h2>
@@ -100,6 +115,33 @@ export default function Home() {
             cheese and a crispy bite. Our menu brings together spicy chicken,
             loaded fries and pizzas made for sharing.
           </p>
+          <Link className="story-link" href="/about">
+            More about us <ArrowRight size={18} />
+          </Link>
+        </section>
+        <section className="home-faq">
+          <h2>Got <em>questions?</em></h2>
+          <div>
+            <details>
+              <summary>What comes in the Crunch Combo?</summary>
+              <p>{items[5][3]} The combo costs Rs. {items[5][2]}.</p>
+            </details>
+            <details>
+              <summary>Can I choose pickup or delivery?</summary>
+              <p>
+                You can try either option at checkout. Orders are currently
+                previews only. Check <Link href="/locations">Locations</Link> for
+                branch and delivery updates.
+              </p>
+            </details>
+            <details>
+              <summary>Where can I see my order preview?</summary>
+              <p>
+                Open <Link href="/track-order">Track Order</Link> in the same
+                browser tab to see your latest preview.
+              </p>
+            </details>
+          </div>
         </section>
       </section>
     </>

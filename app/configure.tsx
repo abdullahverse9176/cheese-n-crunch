@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { items, Food } from "./catalog";
+import { items, Food, comboFor } from "./catalog";
 import { useBag } from "./store";
 const sizes = ["Regular", "Large", "Family"];
 const toppings = ["Extra cheese", "Jalapeños", "Extra chicken"];
@@ -29,11 +29,11 @@ export default function Configure({
     <section className="wrap split">
       <div className="photo">
         <Food id={id} />
-        {id === 5 && <Food id={2} />}
+        {type === "Deals" && <Food id={comboFor(id).parts[1]} />}
       </div>
       <div>
-        <Link href={id === 5 ? "/deals" : "/menu"}>
-          ← Back to {id === 5 ? "deals" : "menu"}
+        <Link href={type === "Deals" ? "/deals" : "/menu"}>
+          ← Back to {type === "Deals" ? "deals" : "menu"}
         </Link>
         <h1>{builder ? "Build your pizza" : name}</h1>
         <p>

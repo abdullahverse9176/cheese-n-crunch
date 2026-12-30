@@ -45,5 +45,6 @@ export function Food({ id }: { id: number }) {
   );
 }
 
-export const slug=(i:number)=>items[i][0].toLowerCase().replaceAll(" ","-")
-export const product=(i:number)=>"/menu/"+slug(i)
+export const slug = (i: number) =>
+  items[i][0].toLowerCase().replaceAll(" ", "-");
+export const product = (i: number) => "/menu/" + slug(i);

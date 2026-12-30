@@ -1,4 +1,4 @@
-import Store from "./store"
+import Store from "./store";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
@@ -10,7 +10,9 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body><Store>{children}</Store></body>
+      <body>
+        <Store>{children}</Store>
+      </body>
     </html>
   );
 }

@@ -1,16 +1,18 @@
-"use client"
-import {useState} from "react"
-import {ArrowLeft,ArrowRight,Flame,Asterisk} from "lucide-react"
-import {items,Food} from "./catalog"
-import {Browse,Deal} from "./browse"
+"use client";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Flame, Asterisk } from "lucide-react";
+import { items, Food } from "./catalog";
+import { Browse, Deal } from "./browse";
 const slides = [
   ["More cheese.", "More crunch."],
   ["More slices.", "More cheese."],
   ["Golden fries.", "Fully loaded."],
 ];
-export default function Home(){
-const [slide,setSlide]=useState(0)
-return <><section className="hero">
+export default function Home() {
+  const [slide, setSlide] = useState(0);
+  return (
+    <>
+      <section className="hero">
         <div className="wrap stage">
           <div className="copy" key={slide}>
             <strong>
@@ -87,7 +89,9 @@ return <><section className="hero">
         <h2>
           Explore Our <em>Menu</em>
         </h2>
-        <Browse/><Deal/><section id="about">
+        <Browse />
+        <Deal />
+        <section id="about">
           <h2>
             About <em>Us</em>
           </h2>
@@ -98,4 +102,6 @@ return <><section className="hero">
           </p>
         </section>
       </section>
-      </>}
+    </>
+  );
+}

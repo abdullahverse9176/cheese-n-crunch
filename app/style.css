@@ -90,7 +90,7 @@ nav {
   margin-left: 6%;
   font-weight: 750;
 }
-nav a:first-child {
+nav a[aria-current] {
   color: var(--red);
   border-bottom: 3px solid;
 }

@@ -1,0 +1,26 @@
+"use client"
+import Link from "next/link"
+import {useState} from "react"
+import {Minus,Plus} from "lucide-react"
+import {items,Food} from "./catalog"
+import {useBag} from "./store"
+const sizes=["Regular","Large","Family"]
+const toppings=["Extra cheese","Jalapeños","Extra chicken"]
+const costs=[150,70,200]
+export default function Configure({id,builder=false}:{id:number;builder?:boolean}){
+const {add}=useBag()
+const [qty,setQty]=useState(1),[size,setSize]=useState(0),[extras,setExtras]=useState<number[]>([]),[crust,setCrust]=useState("Classic")
+const [name,type,price,desc]=items[id]
+const pizza=id===1
+const extra=[0,350,650][size]+extras.reduce((s,i)=>s+costs[i],0)
+const option=pizza?[sizes[size],crust,...extras.map(i=>toppings[i])].join(" · "):""
+return <section className="wrap split">
+<div className="photo"><Food id={id}/>{id===5&&<Food id={2}/>}</div>
+<div><Link href={id===5?"/deals":"/menu"}>← Back to {id===5?"deals":"menu"}</Link>
+<h1>{builder?"Build your pizza":name}</h1><p>{builder?"Start with Chicken Fajita and pick your size, crust and extras.":desc}</p>
+{pizza&&<>
+<label>Size<select value={size} onChange={e=>setSize(+e.target.value)}>{sizes.map((s,i)=><option value={i} key={s}>{s} · Rs. {price+[0,350,650][i]}</option>)}</select></label>
+<label>Crust<select value={crust} onChange={e=>setCrust(e.target.value)}><option>Classic</option><option>Thin & crispy</option></select></label>
+{toppings.map((t,i)=><label className="choice" key={t}><input type="checkbox" checked={extras.includes(i)} onChange={e=>setExtras(e.target.checked?[...extras,i].sort():extras.filter(x=>x!==i))}/>{t} <span>+ Rs. {costs[i]}</span></label>)}</>}
+<div className="buy"><button disabled={qty===1} aria-label="Decrease quantity" onClick={()=>setQty(qty-1)}><Minus/></button>{qty}<button aria-label="Increase quantity" onClick={()=>setQty(qty+1)}><Plus/></button><button className="pill" onClick={()=>add(id,qty,option,extra)}>Add to cart · Rs. {(price+extra)*qty}</button></div>
+{type==="Burgers"&&<Link href="/deals">Make it a combo →</Link>}</div></section>}

@@ -25,7 +25,10 @@ a {
   border: none;
   background: none;
   padding: 0;
-  transition: 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
 }
 button:hover,
 a:hover {
@@ -262,7 +265,7 @@ p {
   position: absolute;
   bottom: 5%;
   right: 17%;
-  gap: 8px;
+  gap: 1px;
 }
 .controls button {
   border: 1.6px solid;
@@ -277,12 +280,20 @@ p {
 .controls .dot {
   padding: 0;
   border: 0;
+  width: 28px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.controls .dot::before {
+  content: "";
+  border-radius: 9px;
   width: 9px;
   height: 9px;
   background: #231e1544;
   margin: 0;
 }
-.controls .on {
+.controls .on::before {
   background: var(--ink);
   width: 23px;
   border-radius: 9px;
@@ -867,7 +878,7 @@ dialog .pill {
 .deals-page .story-link {
   margin-top: 0;
 }
-.combo-grid strong {
+article:has(.combo-photo) strong {
   background: var(--gold);
   border-radius: 24px;
   padding: 8px 14px;
@@ -930,11 +941,11 @@ article .favorite {
   top: 14px;
   right: 14px;
 }
-.favorite[aria-pressed=true] {
+.favorite[aria-pressed="true"] {
   color: white;
   background: var(--red);
 }
-.combo-grid strong {
+article:has(.combo-photo) strong {
   font-size: 12px;
   letter-spacing: 0.5px;
 }
@@ -968,18 +979,20 @@ article .favorite {
   border-radius: 14px;
   padding: 14px;
 }
-#reviews [role=status]:not(:empty) {
+#reviews [role="status"]:not(:empty) {
   display: block;
   margin-top: 12px;
 }
-.bill, .promo div {
+.bill,
+.promo div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin: 12px 0;
 }
-.promo #promo, .promo .pill {
+.promo #promo,
+.promo .pill {
   min-width: 0;
   margin: 0;
 }
@@ -1006,7 +1019,9 @@ article .favorite {
   animation: pulse 1s infinite alternate;
 }
 @keyframes pulse {
-  to { opacity: .45; }
+  to {
+    opacity: 0.45;
+  }
 }
 footer {
   align-items: flex-start;
@@ -1084,21 +1099,6 @@ footer small {
   pointer-events: auto;
   flex-shrink: 0;
 }
-.chat-preview {
-  position: absolute;
-  bottom: 64px;
-  right: 0;
-  width: min(290px, 90vw);
-  padding: 22px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 6px 32px #23120530;
-  pointer-events: auto;
-}
-.chat-preview strong {
-  color: #087a47;
-  justify-content: flex-start;
-}
 .sample-label {
   justify-content: center;
   color: var(--red);
@@ -1124,4 +1124,197 @@ footer small {
   background: var(--gold);
   border-radius: 24px;
   padding: 6px 14px;
+}
+.desk .panel {
+  margin: 1rem auto;
+  text-align: left;
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+.desk button {
+  margin: 0.4rem;
+}
+.desk label {
+  display: block;
+  margin: 0.8rem 0;
+}
+.desk input:not([type="checkbox"]),
+.desk textarea {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 12px;
+  font: inherit;
+}
+.desk input[type="checkbox"] {
+  width: auto;
+}
+
+/* Keep intrinsic dimensions for responsive food images outside fixed frames. */
+.product img,
+.photo img,
+.row img,
+aside img,
+.pizza-feature img {
+  height: auto;
+}
+.skip {
+  position: fixed;
+  z-index: 10;
+  top: 10px;
+  left: 10px;
+  transform: translateY(-150%);
+  background: var(--ink);
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+}
+.skip:focus {
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid #095ca6;
+  outline-offset: 4px;
+}
+footer :focus-visible {
+  outline-color: var(--gold);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.empty {
+  margin: 28px auto;
+  padding: clamp(24px, 5vw, 56px);
+  background: #fff0ce;
+  border-radius: 24px;
+  text-align: center;
+  max-width: 680px;
+}
+.empty p,
+.menu > p,
+#reviews > p {
+  margin-inline: auto;
+}
+article p,
+#reviews article,
+.split p,
+.row div {
+  overflow-wrap: anywhere;
+}
+article a:has(img) {
+  display: block;
+}
+.bag,
+.toggle,
+.buy button:not(.pill),
+.row button,
+.controls button:not(.dot),
+.favorite {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.bag b {
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  width: auto;
+  padding-inline: 3px;
+}
+.buy button:not(.pill),
+.row button {
+  border-radius: 50%;
+  background: #ffe6ad;
+}
+.buy button:not(.pill):hover,
+.row button:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+dialog:modal {
+  max-width: 100%;
+  animation: drawer-in 0.24s ease-out;
+}
+body:has(dialog:modal) {
+  overflow: hidden;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: 100px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .filters button {
+    min-height: 44px;
+  }
+  .bar nav.open {
+    box-shadow: 0 18px 24px #43250018;
+    gap: 0;
+    padding: 12px 20px;
+    border-radius: 0 0 20px 20px;
+  }
+  .bar nav a {
+    width: 100%;
+    text-align: center;
+    padding: 14px;
+  }
+  .bar nav a[aria-current] {
+    border: 0;
+    background: #ffefcb;
+    border-radius: 12px;
+  }
+  .floating-actions {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+  }
+  .floating-actions:has(.mobile-cart) {
+    background: var(--paper);
+    box-shadow: 0 -5px 20px #23120512;
+  }
+  .mobile-cart {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .buy {
+    gap: 10px;
+  }
+  .buy .pill {
+    justify-content: center;
+    flex-basis: 100%;
+  }
+  .row {
+    gap: 5px;
+  }
+  .row button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  dialog > div {
+    padding: 20px;
+  }
+  .menu,
+  .split {
+    padding-bottom: 88px;
+  }
+}
+@media (max-width: 359px) {
+  .bar .pill svg {
+    display: none;
+  }
+  .mobile-cart svg {
+    display: none;
+  }
+  .bar .pill {
+    padding-inline: 10px;
+  }
 }

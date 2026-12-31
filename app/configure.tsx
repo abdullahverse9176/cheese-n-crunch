@@ -3,11 +3,10 @@ import { Favorite } from "./browse";
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { items, Food, comboFor } from "./catalog";
+import { Food } from "./food";
+import { comboFor } from "./catalog";
 import { useBag } from "./store";
-const sizes = ["Regular", "Large", "Family"];
-const toppings = ["Extra cheese", "Jalapeños", "Extra chicken"];
-const costs = [150, 70, 200];
+import { sizes, toppings, costs, upgrades } from "./ordering";
 export default function Configure({
   id,
   builder = false,
@@ -15,14 +14,14 @@ export default function Configure({
   id: number;
   builder?: boolean;
 }) {
-  const { add } = useBag();
+  const { add, items, disabled } = useBag();
   const [qty, setQty] = useState(1),
     [size, setSize] = useState(0),
     [extras, setExtras] = useState<number[]>([]),
     [crust, setCrust] = useState("Classic");
   const [name, type, price, desc] = items[id];
   const pizza = id === 1;
-  const extra = [0, 350, 650][size] + extras.reduce((s, i) => s + costs[i], 0);
+  const extra = upgrades[size] + extras.reduce((s, i) => s + costs[i], 0);
   const option = pizza
     ? [sizes[size], crust, ...extras.map((i) => toppings[i])].join(" · ")
     : "";
@@ -90,13 +89,19 @@ export default function Configure({
           </button>
           {qty}
           <button
+            disabled={qty >= 99}
             aria-label="Increase quantity"
             onClick={() => setQty(qty + 1)}
           >
             <Plus />
           </button>
-          <button className="pill" onClick={() => add(id, qty, option, extra)}>
-            Add to cart · Rs. {(price + extra) * qty}
+          <button
+            disabled={disabled.includes(id)}
+            className="pill"
+            onClick={() => add(id, qty, option, extra)}
+          >
+            {disabled.includes(id) ? "Sold out" : "Add to cart"} · Rs.{" "}
+            {(price + extra) * qty}
           </button>
         </div>
         {type === "Burgers" && <Link href="/deals">Make it a combo →</Link>}

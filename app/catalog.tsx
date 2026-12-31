@@ -32,37 +32,46 @@ const dishes = [
 ] as const;
 
 export const combos = [
-  { name: "Crunch Combo", parts: [0, 2], price: 849,
-    description: "One Crunch Zinger and a serving of loaded fries." },
-  { name: "Wrap & Fries", parts: [3, 2], price: 749,
-    description: "A toasted Crunch Wrap with cheesy loaded fries." },
-  { name: "Fajita Feast", parts: [1, 4], price: 1399,
-    description: "A regular Chicken Fajita pizza and six Buffalo Wings." },
-  { name: "Zinger & Wings", parts: [0, 4], price: 999,
-    description: "One Crunch Zinger with six tangy Buffalo Wings." },
+  {
+    name: "Crunch Combo",
+    parts: [0, 2],
+    price: 849,
+    description: "One Crunch Zinger and a serving of loaded fries.",
+  },
+  {
+    name: "Wrap & Fries",
+    parts: [3, 2],
+    price: 749,
+    description: "A toasted Crunch Wrap with cheesy loaded fries.",
+  },
+  {
+    name: "Fajita Feast",
+    parts: [1, 4],
+    price: 1399,
+    description: "A regular Chicken Fajita pizza and six Buffalo Wings.",
+  },
+  {
+    name: "Zinger & Wings",
+    parts: [0, 4],
+    price: 999,
+    description: "One Crunch Zinger with six tangy Buffalo Wings.",
+  },
 ] as const;
 
 export const items = [
   ...dishes,
-  ...combos.map(({ name, price, description }) =>
-    [name, "Deals", price, description] as const
+  ...combos.map(
+    ({ name, price, description }) =>
+      [name, "Deals", price, description] as const,
   ),
 ] as const;
 
 export const comboFor = (id: number) => combos[id - dishes.length];
 export const comboIds = combos.map((_, index) => dishes.length + index);
-export function savings(id: number) {
-  const { parts, price } = comboFor(id);
-  return parts.reduce<number>((sum, part) => sum + dishes[part][2], 0) - price;
-}
-
-export function Food({ id }: { id: number }) {
-  const image = comboFor(id)?.parts[0] ?? id;
+export function savings(id: number, menu: import("./ordering").Product[]) {
+  const { parts } = comboFor(id);
   return (
-    <img
-      src={image === 0 ? "/burger.webp" : "/food" + (image - 1) + ".webp"}
-      alt={items[id][0]}
-    />
+    parts.reduce<number>((sum, part) => sum + menu[part][2], 0) - menu[id][2]
   );
 }
 

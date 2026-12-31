@@ -3,7 +3,8 @@ import Reviews from "./reviews";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Flame, Asterisk } from "lucide-react";
-import { items, Food } from "./catalog";
+import { useBag } from "./store";
+import { Food } from "./food";
 import { Browse, Deal } from "./browse";
 const slides = [
   ["More cheese.", "More crunch."],
@@ -11,12 +12,13 @@ const slides = [
   ["Golden fries.", "Fully loaded."],
 ];
 export default function Home() {
+  const { items, disabled } = useBag();
   const [slide, setSlide] = useState(0);
   return (
     <>
       <section className="hero">
         <div className="wrap stage">
-          <div className="copy" key={slide}>
+          <div className="copy" aria-live="polite" key={slide}>
             <strong>
               <Flame fill="currentColor" size={20} /> Fresh. Hot. Delicious.
             </strong>
@@ -36,13 +38,19 @@ export default function Home() {
           </div>
           <div className="product">
             <div key={slide}>
-              <Food id={slide} />
+              <Food id={slide} hero />
             </div>
             <svg viewBox="0 0 600 440" aria-hidden="true">
               <path d="M99 90l-35 -18 M111 74l-28 -38 M129 63l-6 -25 M511 377q48 11 64 -39q6 -29 -14 -18q-13 12 18 29 M511 377l24 -14 M511 377l21 16" />
             </svg>
             <div className="price">
-              <small>Only</small>Rs. {items[slide][2]}
+              {disabled.includes(slide) ? (
+                "Sold out"
+              ) : (
+                <>
+                  <small>Only</small>Rs. {items[slide][2]}
+                </>
+              )}
             </div>
           </div>
           <div className="controls">
@@ -55,6 +63,7 @@ export default function Home() {
             {slides.map((_, i) => (
               <button
                 key={i}
+                aria-pressed={slide === i}
                 className={"dot " + (slide === i ? "on" : "")}
                 aria-label={"Show " + items[i][0]}
                 onClick={() => setSlide(i)}
@@ -92,20 +101,26 @@ export default function Home() {
           Explore Our <em>Menu</em>
         </h2>
         <Browse />
-        <section className="pizza-feature">
-          <Food id={1} />
-          <div>
-            <strong>From Rs. {items[1][2]}</strong>
-            <h2>Your pizza.<br /><span>Your way.</span></h2>
-            <p>
-              Start with Chicken Fajita. Pick your size and crust, then
-              pile on extra cheese, chicken or jalapeños.
-            </p>
-            <Link className="pill" href="/build-pizza">
-              Build Your Pizza <ArrowRight size={21} />
-            </Link>
-          </div>
-        </section>
+        {!disabled.includes(1) && (
+          <section className="pizza-feature">
+            <Food id={1} />
+            <div>
+              <strong>From Rs. {items[1][2]}</strong>
+              <h2>
+                Your pizza.
+                <br />
+                <span>Your way.</span>
+              </h2>
+              <p>
+                Start with Chicken Fajita. Pick your size and crust, then pile
+                on extra cheese, chicken or jalapeños.
+              </p>
+              <Link className="pill" href="/build-pizza">
+                Build Your Pizza <ArrowRight size={21} />
+              </Link>
+            </div>
+          </section>
+        )}
         <Deal />
         <section id="about">
           <h2>
@@ -122,25 +137,32 @@ export default function Home() {
         </section>
         <Reviews />
         <section className="home-faq">
-          <h2>Got <em>questions?</em></h2>
+          <h2>
+            Got <em>questions?</em>
+          </h2>
           <div>
             <details>
               <summary>What comes in the Crunch Combo?</summary>
-              <p>{items[5][3]} The combo costs Rs. {items[5][2]}.</p>
+              <p>
+                {items[5][3]}{" "}
+                {disabled.includes(5)
+                  ? "Currently sold out."
+                  : "The combo costs Rs. " + items[5][2] + "."}
+              </p>
             </details>
             <details>
               <summary>Can I choose pickup or delivery?</summary>
               <p>
-                You can try either option at checkout. Orders are currently
-                previews only. Check <Link href="/locations">Locations</Link> for
-                branch and delivery updates.
+                Choose either option at checkout. Check{" "}
+                <Link href="/locations">Locations</Link> for branch and delivery
+                updates.
               </p>
             </details>
             <details>
-              <summary>Where can I see my order preview?</summary>
+              <summary>Where can I see my order status?</summary>
               <p>
                 Open <Link href="/track-order">Track Order</Link> in the same
-                browser tab to see your latest preview.
+                browser or use your private tracking link.
               </p>
             </details>
           </div>

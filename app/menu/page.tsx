@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Browse } from "../browse";
-export const metadata = { title: "Menu | Cheese N Crunch" };
+export const metadata = {
+  description:
+    "Search burgers, pizzas, wings, fries and wraps. Compare prices and save your favourites.",
+  title: "Menu | Cheese N Crunch",
+};
 export default function Menu() {
   return (
     <section className="wrap menu">

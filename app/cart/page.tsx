@@ -8,6 +8,21 @@ export default function Cart() {
   const { lines, total, ready } = useBag();
   const [copied, setCopied] = useState("");
   if (!ready) return <Loading />;
+  if (!lines.length)
+    return (
+      <section className="wrap menu">
+        <h1>
+          Your <em>cart</em>
+        </h1>
+        <div className="empty">
+          <h3>Your cart is empty</h3>
+          <p>Choose a dish or build your own pizza to get started.</p>
+          <Link className="pill" href="/menu">
+            Browse menu →
+          </Link>
+        </div>
+      </section>
+    );
   const summary =
     lines
       .map((l) =>
@@ -38,9 +53,7 @@ export default function Cart() {
         <h3>Subtotal Rs. {total}</h3>
         {total > 0 && (
           <>
-            <p>
-              Review delivery or pickup at checkout. This is a preview order.
-            </p>
+            <p>Review delivery or pickup at checkout.</p>
             <Link className="pill" href="/checkout">
               Checkout →
             </Link>

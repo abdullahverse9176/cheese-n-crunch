@@ -1,6 +1,10 @@
 import Link from "next/link";
-import { Food } from "../catalog";
-export const metadata = { title: "About us | Cheese N Crunch" };
+import { Food } from "../food";
+export const metadata = {
+  description:
+    "Meet Cheese N Crunch and discover our signature chicken burgers, wraps and loaded fries.",
+  title: "About us | Cheese N Crunch",
+};
 export default function About() {
   return (
     <section className="wrap split">

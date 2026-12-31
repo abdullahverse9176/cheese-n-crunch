@@ -1,4 +1,5 @@
 import { items, slug } from "../../catalog";
+import { menu } from "../../database";
 import Configure from "../../configure";
 import { notFound } from "next/navigation";
 export function generateStaticParams() {
@@ -12,7 +13,11 @@ async function getId({ params }: Props) {
   return id;
 }
 export async function generateMetadata(props: Props) {
-  return { title: items[await getId(props)][0] + " | Cheese N Crunch" };
+  const [name, , price, description] = menu().items[await getId(props)];
+  return {
+    title: name + " | Cheese N Crunch",
+    description: name + " · Rs. " + price + ". " + description,
+  };
 }
 export default async function Detail(props: Props) {
   return <Configure id={await getId(props)} />;

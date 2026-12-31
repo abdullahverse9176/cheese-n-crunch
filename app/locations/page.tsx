@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-export const metadata = { title: "Locations | Cheese N Crunch" };
+export const metadata = {
+  description:
+    "Check branch details, opening hours and directions for Cheese N Crunch.",
+  title: "Locations | Cheese N Crunch",
+};
 export default function Locations() {
   const address = process.env.RESTAURANT_ADDRESS;
   return (

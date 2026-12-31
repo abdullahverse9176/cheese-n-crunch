@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Food } from "./catalog";
+import { Food } from "./food";
 
 export default function NotFound() {
   return (

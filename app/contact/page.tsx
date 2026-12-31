@@ -1,5 +1,9 @@
 import Link from "next/link";
-export const metadata = { title: "Contact | Cheese N Crunch" };
+export const metadata = {
+  description:
+    "Contact Cheese N Crunch and find answers about ordering, pizza options and allergens.",
+  title: "Contact | Cheese N Crunch",
+};
 export default function Contact() {
   const phone = process.env.RESTAURANT_PHONE,
     email = process.env.RESTAURANT_EMAIL;
@@ -21,9 +25,7 @@ export default function Contact() {
           </p>
         )}
         {!phone && !email && (
-          <p>
-            Our phone and email details will be available when ordering opens.
-          </p>
+          <p>Our phone and email details will be available soon.</p>
         )}
         <Link href="/locations">Locations & opening hours →</Link>
       </div>
@@ -39,8 +41,7 @@ export default function Contact() {
         <details>
           <summary>Can I place a real order?</summary>
           <p>
-            Checkout is currently a demo. You can save your selections and copy
-            the order from your cart.
+            Place your order at checkout and follow its status on Track Order.
           </p>
         </details>
         <details>

@@ -12,7 +12,7 @@ Run `npm run build && npm test` for production compilation and HTTP integration 
 - Cash orders enter the dashboard immediately. Card orders appear after verification. The kitchen checks for changes every 15 seconds. Advance orders through preparation to collection or delivery. Cash orders can be cancelled before completion. Online refunds require separate merchant handling.
 - Delivery costs Rs. 99. Pickup is free. CRUNCH10 rounds 10% of the subtotal to the nearest rupee. Set DELIVERY_AREAS to a comma-separated list to restrict delivery selections. Leaving it empty accepts any address.
 - Customers can copy their private tracking link. Anyone with the full link can see the order summary. The browser remembers the last 20 links and polls active orders every 10 seconds. Customer contact details are available to admins. Reviews appear after approval.
-- Set RESTAURANT_PHONE, RESTAURANT_EMAIL, RESTAURANT_ADDRESS, RESTAURANT_HOURS and RESTAURANT_WHATSAPP for contact details. Include the country code for WhatsApp. Customers choose whether to send a prefilled order summary.
+- Set RESTAURANT_PHONE, RESTAURANT_EMAIL, RESTAURANT_ADDRESS, DINE_IN_HOURS, DELIVERY_TAKEAWAY_HOURS and RESTAURANT_WHATSAPP for contact details. Include the country code for WhatsApp. Customers choose whether to send a prefilled order summary.
 
 ## Optional Stripe checkout
 

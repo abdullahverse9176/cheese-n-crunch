@@ -9,7 +9,6 @@ export const metadata = {
 
 export default function Locations() {
   const address = process.env.RESTAURANT_ADDRESS;
-  const hours = process.env.RESTAURANT_HOURS;
   return (
     <section className="wrap split">
       <div>
@@ -22,8 +21,13 @@ export default function Locations() {
         </h1>
         {address && <p>{address}</p>}
         <div className="branch-hours">
+          <strong>Saturday – Thursday</strong>
           <p>
-            Saturday – Thursday <b>{hours || "11 AM – 3 AM (next day)"}</b>
+            Dine-In <b>{process.env.DINE_IN_HOURS || "11 AM – 11 PM"}</b>
+          </p>
+          <p>
+            Delivery &amp; Takeaway
+            <b>{process.env.DELIVERY_TAKEAWAY_HOURS || "11 AM – 3 AM (next day)"}</b>
           </p>
           <p>
             Friday <b>Closed</b>

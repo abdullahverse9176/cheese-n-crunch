@@ -1,3 +1,4 @@
+import { phone, whatsapp } from "../restaurant";
 import Link from "next/link";
 export const metadata = {
   description:
@@ -5,8 +6,7 @@ export const metadata = {
   title: "Contact | Cheese N Crunch",
 };
 export default function Contact() {
-  const phone = process.env.RESTAURANT_PHONE,
-    email = process.env.RESTAURANT_EMAIL;
+  const email = process.env.RESTAURANT_EMAIL;
   return (
     <section className="wrap split">
       <div>
@@ -14,18 +14,18 @@ export default function Contact() {
         <h1>
           Get in <em>touch</em>
         </h1>
-        {phone && (
-          <a className="pill" href={"tel:" + phone}>
-            Call {phone}
-          </a>
+        <a className="pill" href={"tel:" + phone.replace(/[^+0-9]/g, "")}>
+          Call {phone}
+        </a>
+        {/^[1-9]\d{7,14}$/.test(whatsapp) && (
+          <p>
+            <a href={"https://wa.me/" + whatsapp}>Chat on WhatsApp ↗</a>
+          </p>
         )}
         {email && (
           <p>
             <a href={"mailto:" + email}>{email}</a>
           </p>
-        )}
-        {!phone && !email && (
-          <p>Our phone and email details will be available soon.</p>
         )}
         <Link href="/locations">Locations & opening hours →</Link>
       </div>

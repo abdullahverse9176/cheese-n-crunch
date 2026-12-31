@@ -1,3 +1,4 @@
+import { whatsapp } from "./restaurant";
 import { Pool } from "pg";
 import { comboFor, defaultProfile } from "./catalog";
 import type { Menu, Profile } from "./ordering";
@@ -41,7 +42,7 @@ export async function menu(): Promise<Menu> {
       .split(",")
       .map((x) => x.trim())
       .filter(Boolean),
-    whatsapp: (process.env.RESTAURANT_WHATSAPP || "").replace(/[+ ()-]/g, ""),
+    whatsapp,
     cards: !!(
       process.env.STRIPE_SECRET_KEY &&
       process.env.STRIPE_WEBHOOK_SECRET &&

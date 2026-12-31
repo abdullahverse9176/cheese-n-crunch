@@ -1327,3 +1327,27 @@ body:has(dialog:modal) {
   }
 }
 .hot-tag {display:inline-block;background:var(--red);color:white;font-size:13px;font-weight:800;padding:4px 10px;border-radius:18px;margin-bottom:10px}
+
+.branch-map {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 42vw, 480px);
+  border: 0;
+  border-radius: 26px;
+  background: #ffefcb;
+}
+.branch-hours {
+  margin: 24px 0;
+}
+.branch-hours p {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid #dcc697;
+}
+.branch-hours p:last-child b {
+  color: var(--red);
+}

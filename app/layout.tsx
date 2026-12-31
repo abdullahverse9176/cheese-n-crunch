@@ -34,7 +34,7 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
-        <Store menu={await menu()} whatsapp={process.env.RESTAURANT_WHATSAPP}>
+        <Store menu={await menu()}>
           {children}
         </Store>
       </body>

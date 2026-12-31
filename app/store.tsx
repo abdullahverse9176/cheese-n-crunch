@@ -76,16 +76,14 @@ export function Lines() {
 }
 export default function Store({
   children,
-  whatsapp,
   menu,
 }: {
   menu: Catalog;
   children: React.ReactNode;
-  whatsapp?: string;
 }) {
   const { items, disabled } = menu;
 
-  const number = whatsapp?.replace(/[+ ()-]/g, "");
+  const number = menu.whatsapp;
   const [favorites, setFavorites] = useState<number[]>([]);
   function toggleFavorite(id: number) {
     setFavorites((prev) =>

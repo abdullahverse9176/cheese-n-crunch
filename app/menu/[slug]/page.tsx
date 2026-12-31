@@ -8,7 +8,7 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 async function getId({ params }: Props) {
   const p = await params;
-  const id = items.findIndex((_, i) => slug(i) === p.slug);
+  const id = menu().items.findIndex((_, i) => slug(i) === p.slug);
   if (id < 0) notFound();
   return id;
 }

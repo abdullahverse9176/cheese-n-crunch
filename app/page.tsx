@@ -112,7 +112,7 @@ export default function Home() {
                 <span>Your way.</span>
               </h2>
               <p>
-                Start with Chicken Fajita. Pick your size and crust, then pile
+                Start with {items[1][0]}. Pick your size and crust, then pile
                 on extra cheese, chicken or jalapeños.
               </p>
               <Link className="pill" href="/build-pizza">
@@ -142,7 +142,7 @@ export default function Home() {
           </h2>
           <div>
             <details>
-              <summary>What comes in the Crunch Combo?</summary>
+              <summary>What comes in the {items[5][0]}?</summary>
               <p>
                 {items[5][3]}{" "}
                 {disabled.includes(5)

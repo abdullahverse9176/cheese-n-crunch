@@ -3,9 +3,9 @@ import Loading from "../loading";
 import Link from "next/link";
 import { useState } from "react";
 import { Lines, useBag } from "../store";
-import { items } from "../catalog";
+
 export default function Cart() {
-  const { lines, total, ready } = useBag();
+  const { lines, total, ready,items } = useBag();
   const [copied, setCopied] = useState("");
   if (!ready) return <Loading />;
   if (!lines.length)

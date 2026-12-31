@@ -1318,3 +1318,4 @@ body:has(dialog:modal) {
     padding-inline: 10px;
   }
 }
+.hot-tag {display:inline-block;background:var(--red);color:white;font-size:13px;font-weight:800;padding:4px 10px;border-radius:18px;margin-bottom:10px}

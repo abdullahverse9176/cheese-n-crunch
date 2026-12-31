@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       qty > 99
     )
       return fail("Check item availability and quantities (1–99).");
-    const extra = surcharge(id, option);
+    const extra = surcharge(id, option,catalog.profiles[id]);
     if (extra === null) return fail("Invalid customization.");
     const amount = (item[2] + extra) * qty;
     subtotal += amount;

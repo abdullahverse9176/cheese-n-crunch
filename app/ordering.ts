@@ -1,26 +1,38 @@
-export const sizes = ["Regular", "Large", "Family"];
-export const toppings = ["Extra cheese", "Jalapeños", "Extra chicken"];
-export const costs = [150, 70, 200];
-export const upgrades = [0, 350, 650];
-export function surcharge(id: number, option: string) {
+export type Choice = { name: string; extra: number };
+export type Profile = {
+  name: string;
+  category: string;
+  image: string;
+  hot: boolean;
+  featured: boolean;
+  variants: Choice[];
+  addons: Choice[];
+};
+export function surcharge(id: number, option: string, profile: Profile) {
   if (option === "") return 0;
-  if (id !== 1 || typeof option !== "string") return null;
-  const [size, crust, ...extras] = option.split(" · ");
-  if (
-    !sizes.includes(size) ||
-    !["Classic", "Thin & crispy"].includes(crust) ||
-    new Set(extras).size !== extras.length ||
-    extras.some((x) => !toppings.includes(x))
-  )
+  if (!profile || typeof option !== "string") return null;
+  const parts = option.split(" · ");
+  let total = 0;
+  if (profile.variants.length) {
+    const size = parts.shift();
+    const variant = profile.variants.find((x) => x.name === size);
+    if (!variant) return null;
+    total += variant.extra;
+  }
+  if (id === 1 && !["Classic", "Thin & crispy"].includes(parts.shift() || ""))
     return null;
-  return (
-    upgrades[sizes.indexOf(size)] +
-    extras.reduce((sum, x) => sum + costs[toppings.indexOf(x)], 0)
-  );
+  if (new Set(parts).size !== parts.length) return null;
+  for (const part of parts) {
+    const addon = profile.addons.find((x) => x.name === part);
+    if (!addon) return null;
+    total += addon.extra;
+  }
+  return total;
 }
 export type Product = readonly [string, string, number, string];
 export type Menu = {
   items: Product[];
+  profiles: Profile[];
   disabled: number[];
   areas: string[];
   whatsapp: string;

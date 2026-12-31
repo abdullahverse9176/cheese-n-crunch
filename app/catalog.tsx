@@ -76,5 +76,41 @@ export function savings(id: number, menu: import("./ordering").Product[]) {
 }
 
 export const slug = (i: number) =>
-  items[i][0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  !items[i]
+    ? "item-" + i
+    : items[i][0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
 export const product = (i: number) => "/menu/" + slug(i);
+
+export const photos = [
+  "/burger.webp",
+  "/food0.webp",
+  "/food1.webp",
+  "/food2.webp",
+  "/food3.webp",
+];
+export function defaultProfile(id: number): import("./ordering").Profile {
+  const [name, category] = items[id];
+  return {
+    name,
+    category,
+    image: photos[comboFor(id)?.parts[0] ?? id],
+    hot: false,
+    featured: id < 3,
+    variants:
+      id === 1
+        ? [
+            { name: "Regular", extra: 0 },
+            { name: "Large", extra: 350 },
+            { name: "Family", extra: 650 },
+          ]
+        : [],
+    addons:
+      id === 1
+        ? [
+            { name: "Extra cheese", extra: 150 },
+            { name: "Jalapeños", extra: 70 },
+            { name: "Extra chicken", extra: 200 },
+          ]
+        : [],
+  };
+}

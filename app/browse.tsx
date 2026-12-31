@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { bestSellers } from "./highlights";
+
 import { Heart, Plus } from "lucide-react";
 import { Food } from "./food";
-import { items, product, comboIds, comboFor, savings } from "./catalog";
+import { product, comboFor, savings } from "./catalog";
 import { useBag } from "./store";
 export function Favorite({ id }: { id: number }) {
-  const { favorites, toggleFavorite } = useBag();
+  const { items, favorites, toggleFavorite } = useBag();
   const saved = favorites.includes(id);
   return (
     <button
@@ -21,11 +21,9 @@ export function Favorite({ id }: { id: number }) {
   );
 }
 
-const featured = bestSellers.length ? "Best Sellers" : "Our Picks";
-const picks = bestSellers.length ? bestSellers : [0, 1, 2];
-
+const featured = "Our Picks";
 function ProductCard({ id }: { id: number }) {
-  const { items, add } = useBag();
+  const { items, add, profiles } = useBag();
   const [name, , price, description] = items[id];
   const combo = comboFor(id);
   const saved = combo ? savings(id, items) : 0;
@@ -44,6 +42,7 @@ function ProductCard({ id }: { id: number }) {
           <Food id={id} />
         )}
         <h3>{name}</h3>
+        {profiles[id].hot && <span className="hot-tag">🌶 Hot</span>}
       </Link>
       <p>{description}</p>
       <div>
@@ -58,13 +57,13 @@ function ProductCard({ id }: { id: number }) {
 export function Browse({ search = false }) {
   const [filter, setFilter] = useState(search ? "All" : featured),
     [q, setQ] = useState("");
-  const { items, disabled, favorites } = useBag();
+  const { items, disabled, favorites, profiles } = useBag();
   const visible = items.flatMap((item, id) => {
     const selected =
       filter === "Wishlist"
         ? favorites.includes(id)
         : filter === featured
-          ? picks.includes(id)
+          ? profiles[id].featured
           : item[1] !== "Deals" && (filter === "All" || filter === item[1]);
     return !disabled.includes(id) &&
       selected &&
@@ -148,7 +147,7 @@ export function Deal() {
           {savings(5, items) > 0 && "· Save Rs. " + savings(5, items)}
         </strong>
         <Link href={product(5)}>
-          <h2>Crunch Combo</h2>
+          <h2>{items[5][0]}</h2>
         </Link>
         <p>{items[5][3]}</p>
         <button
@@ -169,7 +168,8 @@ export function Deal() {
 }
 
 export function MoreDeals() {
-  const { disabled } = useBag();
+  const { disabled, items } = useBag();
+  const comboIds = items.flatMap((x, id) => (x[1] === "Deals" ? [id] : []));
   if (comboIds.every((id) => disabled.includes(id)))
     return (
       <p role="status" className="empty">
@@ -182,7 +182,7 @@ export function MoreDeals() {
   return (
     <div className="grid combo-grid">
       {comboIds
-        .slice(1)
+        .filter((id) => id !== 5)
         .filter((id) => !disabled.includes(id))
         .map((id) => (
           <ProductCard key={id} id={id} />

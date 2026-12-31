@@ -1,5 +1,6 @@
+"use client";
+import { useBag } from "./store";
 import Image from "next/image";
-import { comboFor, items } from "./catalog";
 
 export function Food({
   id,
@@ -10,12 +11,14 @@ export function Food({
   hero?: boolean;
   thumbnail?: boolean;
 }) {
-  const image = comboFor(id)?.parts[0] ?? id;
+  const { profiles } = useBag();
+  const { image, name } = profiles[id];
   return (
     <Image
-      src={image === 0 ? "/burger.webp" : "/food" + (image - 1) + ".webp"}
-      width={image === 0 ? 1536 : 627}
-      height={image === 0 ? 1024 : 627}
+      src={image}
+      unoptimized={image.startsWith("/api/")}
+      width={image === "/burger.webp" ? 1536 : 627}
+      height={image === "/burger.webp" ? 1024 : 627}
       sizes={
         thumbnail
           ? "85px"
@@ -25,7 +28,7 @@ export function Food({
       }
       fetchPriority={hero ? "high" : undefined}
       loading={hero ? "eager" : "lazy"}
-      alt={items[image][0]}
+      alt={name}
     />
   );
 }

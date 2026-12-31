@@ -114,7 +114,7 @@ export default function Store({
               Number.isInteger(l.qty) &&
               l.qty > 0 &&
               Number.isFinite(l.extra) &&
-              surcharge(l.id, l.option) === l.extra &&
+              surcharge(l.id, l.option, menu.profiles[l.id]) === l.extra &&
               typeof l.option === "string",
           ),
         );
@@ -163,6 +163,7 @@ export default function Store({
     (a, l) => a + l.qty * (items[l.id][2] + l.extra),
     0,
   );
+  if (path === "/admin" || path.startsWith("/admin/")) return children;
   return (
     <Context.Provider
       value={{

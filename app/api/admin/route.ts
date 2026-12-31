@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { db, menu, body, clean, json, fail } from "../../database";
-import { items } from "../../catalog";
+import { saveProduct } from "./products";
 import { stages } from "../../ordering";
 function authorized(req: Request) {
   const key = process.env.ADMIN_KEY;
@@ -30,7 +30,25 @@ export function GET(req: Request) {
 }
 export async function POST(req: Request) {
   if (!authorized(req)) return fail("Invalid admin key.", 401);
-  const { action, id, status, price, available, description } = await body(req);
+  let data, file;
+  if (req.headers.get("content-type")?.startsWith("multipart/form-data")) {
+    if (Number(req.headers.get("content-length")) > 5100000)
+      return fail("Choose a photo under 5 MB.");
+    try {
+      const form = await req.formData();
+      data = JSON.parse(String(form.get("item")));
+      const upload = form.get("photo");
+      if (upload instanceof File) file = upload;
+    } catch {
+      return fail("Invalid form.");
+    }
+  } else data = await body(req);
+  if (!data) return fail("Missing fields.");
+  const { action, id, status } = data;
+  if (action === "product" || action === "create") {
+    const error = await saveProduct(data, file);
+    return error ?? GET(req);
+  }
   if (action === "order" && typeof id === "string") {
     const row = db()
       .prepare(
@@ -50,21 +68,6 @@ export async function POST(req: Request) {
     )
       return fail("Invalid order transition.");
     db().prepare("UPDATE orders SET status=? WHERE id=?").run(status, id);
-  } else if (
-    action === "product" &&
-    Number.isInteger(id) &&
-    items[id] &&
-    Number.isInteger(price) &&
-    price > 0 &&
-    price <= 100000 &&
-    typeof available === "boolean" &&
-    clean(description, 500)
-  ) {
-    db()
-      .prepare(
-        "UPDATE products SET price=?,available=?,description=? WHERE id=?",
-      )
-      .run(price, +available, description.trim(), id);
   } else if (Number.isInteger(id) && ["approve", "delete"].includes(action)) {
     db()
       .prepare(

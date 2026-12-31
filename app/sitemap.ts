@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { items, product } from "./catalog";
+import { menu } from "./database";
+export const dynamic = "force-dynamic";
+import { product } from "./catalog";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.STORE_URL;
   if (!base) return [];
@@ -12,6 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact",
     "/locations",
     "/reviews",
-    ...items.map((_, i) => product(i)),
+    ...menu().items.map((_, i) => product(i)),
   ].map((path) => ({ url: new URL(path, base).href }));
 }

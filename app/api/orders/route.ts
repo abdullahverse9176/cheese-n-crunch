@@ -27,7 +27,10 @@ async function checkout(id: string, total: number) {
   });
   if (!response.ok) throw Error("Checkout unavailable");
   const session = await response.json();
-  db().prepare("UPDATE orders SET session=? WHERE id=?").run(session.id, id);
+  await db().query("UPDATE orders SET session=$1 WHERE id=$2", [
+    session.id,
+    id,
+  ]);
   return session.url;
 }
 export async function POST(req: Request) {
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
     !/^[-a-f0-9]{36}$/.test(clean(request, 36))
   )
     return fail("Invalid order.");
-  const catalog = menu();
+  const catalog = await menu();
   if (payment !== "Cash" && !(payment === "Card" && catalog.cards))
     return fail("Payment method unavailable.");
   let subtotal = 0;
@@ -69,7 +72,7 @@ export async function POST(req: Request) {
       qty > 99
     )
       return fail("Check item availability and quantities (1–99).");
-    const extra = surcharge(id, option,catalog.profiles[id]);
+    const extra = surcharge(id, option, catalog.profiles[id]);
     if (extra === null) return fail("Invalid customization.");
     const amount = (item[2] + extra) * qty;
     subtotal += amount;
@@ -94,11 +97,9 @@ export async function POST(req: Request) {
       JSON.stringify([name, phone, address, mode, payment, summary, total]),
     )
     .digest("hex");
-  db()
-    .prepare(
-      "INSERT OR IGNORE INTO orders(id,request,fingerprint,name,phone,address,mode,payment,lines,total,fee,discount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-    )
-    .run(
+  await db().query(
+    "INSERT INTO orders(id,request,fingerprint,name,phone,address,mode,payment,lines,total,fee,discount) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(request) DO NOTHING",
+    [
       randomUUID(),
       request,
       fingerprint,
@@ -111,10 +112,14 @@ export async function POST(req: Request) {
       total,
       fee,
       discount,
-    );
-  const row = db()
-    .prepare("SELECT id,fingerprint,paid,status FROM orders WHERE request=?")
-    .get(request)!;
+    ],
+  );
+  const row = (
+    await db().query(
+      "SELECT id,fingerprint,paid,status FROM orders WHERE request=$1",
+      [request],
+    )
+  ).rows[0]!;
   if (row.fingerprint !== fingerprint)
     return fail("Order already submitted. Check your order history.", 409);
   const id = String(row.id);
@@ -129,11 +134,12 @@ export async function POST(req: Request) {
 }
 export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get("id") || "";
-  const row = db()
-    .prepare(
-      "SELECT id,lines,total,mode,fee,discount,payment,paid,created,status,session FROM orders WHERE id=?",
+  const row = (
+    await db().query(
+      "SELECT id,lines,total,mode,fee,discount,payment,paid,created,status,session FROM orders WHERE id=$1",
+      [id],
     )
-    .get(id);
+  ).rows[0];
   if (!row) return fail("Order not found.", 404);
   const { session, ...receipt } = row;
   let url;
@@ -152,7 +158,7 @@ export async function GET(req: Request) {
         result.currency === "pkr"
       ) {
         if (result.payment_status === "paid") {
-          db().prepare("UPDATE orders SET paid=1 WHERE id=?").run(id);
+          await db().query("UPDATE orders SET paid=1 WHERE id=$1", [id]);
           receipt.paid = 1;
         } else url = result.url;
       }

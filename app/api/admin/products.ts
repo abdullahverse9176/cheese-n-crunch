@@ -41,7 +41,7 @@ export async function saveProduct(data: Record<string, any>, file?: File) {
       return fail("Could not read that photo.");
     }
   }
-  const catalog = menu();
+  const catalog = await menu();
   const creating = data.action === "create";
   const id = creating ? catalog.items.length : data.id;
   const previous = catalog.profiles[id];
@@ -101,29 +101,28 @@ export async function saveProduct(data: Record<string, any>, file?: File) {
     hot: Boolean(data.hot ?? previous?.hot),
     featured: Boolean(data.featured ?? previous?.featured),
   };
-  const sql = db();
-  sql.exec("BEGIN IMMEDIATE");
+  const sql = await db().connect();
   try {
+    await sql.query("BEGIN");
     if (creating)
-      sql
-        .prepare(
-          "INSERT INTO products(id,price,available,description) VALUES(?,?,?,?)",
-        )
-        .run(id, price, +available, description);
+      await sql.query(
+        "INSERT INTO products(id,price,available,description) VALUES($1,$2,$3,$4)",
+        [id, price, +available, description],
+      );
     else
-      sql
-        .prepare(
-          "UPDATE products SET price=?,available=?,description=? WHERE id=?",
-        )
-        .run(price, +available, description, id);
-    sql
-      .prepare(
-        "INSERT INTO profiles(id,details,photo) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET details=excluded.details,photo=coalesce(excluded.photo,profiles.photo)",
-      )
-      .run(id, JSON.stringify(profile), photo ?? null);
-    sql.exec("COMMIT");
+      await sql.query(
+        "UPDATE products SET price=$1,available=$2,description=$3 WHERE id=$4",
+        [price, +available, description, id],
+      );
+    await sql.query(
+      "INSERT INTO profiles(id,details,photo) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET details=excluded.details,photo=coalesce(excluded.photo,profiles.photo)",
+      [id, JSON.stringify(profile), photo ?? null],
+    );
+    await sql.query("COMMIT");
   } catch (err) {
-    sql.exec("ROLLBACK");
+    await sql.query("ROLLBACK");
     throw err;
+  } finally {
+    sql.release();
   }
 }

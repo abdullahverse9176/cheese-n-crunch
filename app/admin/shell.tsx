@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarClock,
   LayoutDashboard,
   ClipboardList,
   UtensilsCrossed,
@@ -16,7 +17,9 @@ import {
   ChefHat,
 } from "lucide-react";
 import type { Menu as Catalog, Ticket, Review } from "../ordering";
+import type { UpcomingDeal } from "../upcoming";
 type Data = {
+  upcoming: UpcomingDeal[];
   menu: Catalog;
   products: { id: number; available: number }[];
   orders: Ticket[];
@@ -36,6 +39,7 @@ const links = [
   ["/admin/orders", "Orders", ClipboardList],
   ["/admin/menu", "Menu items", UtensilsCrossed],
   ["/admin/menu/new", "Add menu item", PlusCircle],
+  ["/admin/upcoming-deals", "Upcoming deals", CalendarClock],
   ["/admin/reviews", "Reviews", MessageSquare],
 ] as const;
 function Brand() {

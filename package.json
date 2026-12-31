@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/store.mjs"
+    "test": "node tests/store.mjs",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
   },
   "repository": {
     "type": "git",
@@ -23,9 +24,11 @@
     "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource/anton": "^6.0.1",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "lucide-react": "^1.97.0",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "0.35.6",

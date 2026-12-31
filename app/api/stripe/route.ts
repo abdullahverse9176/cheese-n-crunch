@@ -29,11 +29,10 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     if (session.payment_status === "paid" && session.currency === "pkr") {
-      db()
-        .prepare(
-          "UPDATE orders SET paid=1 WHERE id=? AND session=? AND total*100=? AND payment='Card'",
-        )
-        .run(session.client_reference_id, session.id, session.amount_total);
+      await db().query(
+        "UPDATE orders SET paid=1 WHERE id=$1 AND session=$2 AND total*100=$3 AND payment='Card'",
+        [session.client_reference_id, session.id, session.amount_total],
+      );
     }
   }
   return json({ received: true });

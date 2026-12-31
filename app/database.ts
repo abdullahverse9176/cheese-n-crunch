@@ -1,31 +1,25 @@
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-import { items, comboFor, defaultProfile } from "./catalog";
+import { Pool } from "pg";
+import { comboFor, defaultProfile } from "./catalog";
 import type { Menu, Profile } from "./ordering";
-let connection: DatabaseSync;
+const runtime = globalThis as typeof globalThis & { shopPool?: Pool };
 export function db() {
-  if (connection) return connection;
-  mkdirSync(".data", { recursive: true, mode: 0o700 });
-  const sql = new DatabaseSync(process.env.ORDER_DB || ".data/shop.sqlite");
-  sql.exec(`
- PRAGMA busy_timeout=5000;
- PRAGMA journal_mode=WAL;
- CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,price INTEGER,available INTEGER,description TEXT);
- CREATE TABLE IF NOT EXISTS profiles(id INTEGER PRIMARY KEY, details TEXT NOT NULL,photo BLOB);
- CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY,name TEXT,quote TEXT,stars INTEGER,approved INTEGER DEFAULT 0);
- CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,request TEXT UNIQUE,fingerprint TEXT,name TEXT,phone TEXT,address TEXT,mode TEXT,payment TEXT,lines TEXT,total INTEGER,fee INTEGER,discount INTEGER,status TEXT DEFAULT 'Pending',created TEXT DEFAULT CURRENT_TIMESTAMP,session TEXT,paid INTEGER DEFAULT 0);
- `);
-  const seed = sql.prepare("INSERT OR IGNORE INTO products VALUES(?,?,1,?)");
-  items.forEach(([, , price, desc], id) => seed.run(id, price, desc));
-  connection = sql;
-  return sql;
+  if (!process.env.DATABASE_URL) throw Error("DATABASE_URL required");
+  return (runtime.shopPool ??= new Pool({
+    connectionString: process.env.DATABASE_URL.replace(
+      "sslmode=require",
+      "sslmode=verify-full",
+    ),
+    max: 5,
+    connectionTimeoutMillis: 15000,
+    idleTimeoutMillis: 30000,
+  }));
 }
-export function menu(): Menu {
-  const rows = db()
-    .prepare(
+export async function menu(): Promise<Menu> {
+  const rows = (
+    await db().query(
       "SELECT products.*,profiles.details FROM products LEFT JOIN profiles USING(id) ORDER BY id",
     )
-    .all();
+  ).rows;
   const profiles: Profile[] = rows.map((row, i) =>
     row.details ? JSON.parse(String(row.details)) : defaultProfile(i),
   );

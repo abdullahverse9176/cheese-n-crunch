@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Heart, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, Plus } from "lucide-react";
 import { Food } from "./food";
 import { product, comboFor, savings } from "./catalog";
 import { useBag } from "./store";
@@ -54,6 +54,64 @@ function ProductCard({ id }: { id: number }) {
     </article>
   );
 }
+function CategoryRow({ children }: { children: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [canBack, setBack] = useState(false);
+  const [canNext, setNext] = useState(false);
+
+  useEffect(() => {
+    const el = row.current!;
+    function update() {
+      setBack(el.scrollLeft > 1);
+      setNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    for (const button of el.children) observer.observe(button);
+    el.addEventListener("scroll", update);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  function move(direction: number) {
+    const el = row.current!;
+    el.scrollBy({ left: direction * el.clientWidth * 0.65 });
+  }
+
+  return (
+    <div className="category-row">
+      {canBack && (
+        <button
+          className="category-arrow back"
+          aria-label="Previous categories"
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft />
+        </button>
+      )}
+      <div
+        ref={row}
+        className="filters"
+        role="group"
+        aria-label="Menu categories"
+      >
+        {children}
+      </div>
+      {canNext && (
+        <button
+          className="category-arrow next"
+          aria-label="More categories"
+          onClick={() => move(1)}
+        >
+          <ChevronRight />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Browse({ search = false }) {
   const [filter, setFilter] = useState(search ? "All" : featured),
     [q, setQ] = useState("");
@@ -83,7 +141,7 @@ export function Browse({ search = false }) {
           onChange={(e) => setQ(e.target.value)}
         />
       )}
-      <div className="filters" role="group" aria-label="Menu categories">
+      <CategoryRow>
         {[
           featured,
           "All",
@@ -98,7 +156,7 @@ export function Browse({ search = false }) {
             {t}
           </button>
         ))}
-      </div>
+      </CategoryRow>
       <div className="grid">
         {visible.map((id) => (
           <ProductCard key={id} id={id} />

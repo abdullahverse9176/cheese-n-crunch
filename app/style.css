@@ -351,6 +351,43 @@ h2 {
   scrollbar-width: thin;
   scrollbar-color: #c5ac87 transparent;
 }
+.category-row {
+  position: relative;
+}
+.category-row .filters {
+  scrollbar-width: none;
+  scroll-padding-inline: 52px;
+}
+.category-row .filters::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .category-row .filters {
+    scroll-behavior: smooth;
+  }
+}
+.category-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 12px 8px var(--paper);
+}
+.category-arrow.back {
+  left: 0;
+}
+.category-arrow.next {
+  right: 0;
+}
+.category-arrow:hover {
+  background: var(--ink);
+  color: white;
+}
 .filters button {
   flex: none;
   white-space: nowrap;
